@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>64-Team College Football Playoff Bracket</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #0b132b;
+    color: #fff;
+  }
+  h1 {
+    text-align: center;
+  }
+  .bracket {
+    display: flex;
+    overflow-x: auto;
+  }
+  .round {
+    margin: 10px;
+    min-width: 200px;
+  }
+  .round h2 {
+    text-align: center;
+  }
+  .game {
+    background: #1c2541;
+    margin: 10px 0;
+    padding: 5px;
+    border-radius: 6px;
+  }
+  .team {
+    padding: 6px;
+    margin: 4px 0;
+    background: #3a506b;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .team:hover {
+    background: #5bc0be;
+    color: #000;
+  }
+  .winner {
+    background: #6fffe9 !important;
+    color: #000;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<h1>🏈 64-Team College Football Playoff</h1>
+
+<div class="bracket" id="bracket"></div>
+
+<script>
+const teams = [
+  "Georgia","Toledo","Kentucky","Iowa","Notre Dame","Liberty","Penn State","UTSA",
+  "Oklahoma State","Troy","Clemson","Miami (OH)","Maryland","Wisconsin","Ohio State","Eastern Michigan",
+  "Alabama","Sam Houston","Texas Tech","Kansas State","Ole Miss","Appalachian State","LSU","Coastal Carolina",
+  "Florida","SMU","Texas","South Alabama","Arkansas","NC State","Michigan","Louisiana",
+  "Michigan State","Akron","Purdue","Minnesota","UCLA","Fresno State","USC","Wyoming",
+  "Illinois","Air Force","Oregon","Ohio","Iowa State","Baylor","Penn State","Kent State",
+  "Washington","New Mexico State","Utah","Arizona","Tennessee","Boise State","Florida State","Georgia State",
+  "Kansas","Memphis","Oklahoma","Northern Illinois","Auburn","Mississippi State","Oregon State","Nevada"
+];
+
+const rounds = ["Round of 64","Round of 32","Sweet 16","Elite 8","Final Four","Championship"];
+
+let bracket = [];
+
+function initBracket() {
+  bracket = [];
+  bracket.push(teams.map(t => ({ name: t })));
+  for (let i = 1; i < rounds.length; i++) {
+    bracket.push(new Array(bracket[i-1].length / 2).fill({}));
+  }
+  render();
+}
+
+function render() {
+  const container = document.getElementById("bracket");
+  container.innerHTML = "";
+
+  bracket.forEach((round, r) => {
+    const col = document.createElement("div");
+    col.className = "round";
+    col.innerHTML = `<h2>${rounds[r]}</h2>`;
+
+    for (let i = 0; i < round.length; i += 2) {
+      const game = document.createElement("div");
+      game.className = "game";
+
+      [round[i], round[i+1]].forEach((team, idx) => {
+        if (!team) return;
+        const div = document.createElement("div");
+        div.className = "team";
+        div.textContent = team.name || "";
+        div.onclick = () => advance(team, r, Math.floor(i/2));
+        game.appendChild(div);
+      });
+
+      col.appendChild(game);
+    }
+
+    container.appendChild(col);
+  });
+}
+
+function advance(team, round, gameIndex) {
+  if (round + 1 >= bracket.length) return;
+  bracket[round + 1][gameIndex] = team;
+  render();
+}
+
+initBracket();
+</script>
+
+</body>
+</html>
